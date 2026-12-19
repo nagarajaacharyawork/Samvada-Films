@@ -36,17 +36,18 @@ function Wall({ list, progress, onOpen }: { list: Poster[]; progress: MotionValu
   }, [])
   useMotionValueEvent(progress, 'change', (p) => setA(clamp(p)))
 
-  const w = vw < 640 ? 170 : vw < 1024 ? 250 : 340
+  const mobile = vw < 640
+  const w = mobile ? 300 : vw < 1024 ? 250 : 340
   const h = (w * 4) / 3
   const R = w * 3.6
   const raw = useTransform(progress, [0, 1], [0, (N - 1) * STEP])
   const rot = useSpring(raw, { stiffness: 70, damping: 20 })
 
   return (
-    <>
-      <div className="relative min-h-[300px] flex-1" style={{ perspective: w * 5 }}>
+    <div className={`flex min-h-0 flex-1 flex-col ${mobile ? 'justify-center gap-2' : ''}`}>
+      <div className={`relative ${mobile ? '' : 'min-h-[300px] flex-1'}`} style={{ perspective: w * (mobile ? 9 : 5), height: mobile ? Math.round(h * 0.8) + 30 : undefined }}>
         <div className="pointer-events-none absolute bottom-0 left-1/2 h-40 w-[80%] -translate-x-1/2 rounded-full bg-brand/25 blur-3xl" />
-        <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={{ rotateY: rot, z: -w }}>
+        <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={{ rotateY: rot, z: mobile ? -w * 0.4 : -w }}>
           {list.map((p, i) => <Card key={p.src} p={p} i={i} rot={rot} w={w} h={h} R={R} onOpen={onOpen} />)}
         </motion.div>
       </div>
@@ -64,7 +65,7 @@ function Wall({ list, progress, onOpen }: { list: Poster[]; progress: MotionValu
         </div>
         <p className="mt-3 text-xs text-white/40">Scroll to turn the wall. Tap a poster to open it.</p>
       </div>
-    </>
+    </div>
   )
 }
 
